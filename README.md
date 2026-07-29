@@ -54,32 +54,33 @@ handles v1.2 dual signatures.
 
 ## Download
 
-Binaries for Linux and macOS are attached to each
-[Release](https://github.com/ilyesmazari/yin-cert-verify/releases). Pick the one for
-your platform:
+**Current builds are distributed from
+[certification.yintechnologies.com/download/](https://certification.yintechnologies.com/download/),
+not from GitHub Releases.**
 
-| Platform | Asset |
+| Platform | File |
 |---|---|
-| Linux (x86_64) | `yin-cert-verify-v1.0.0-x86_64-linux` |
-| macOS (Intel) | `yin-cert-verify-v1.0.0-x86_64-macos` |
-| macOS (Apple Silicon) | `yin-cert-verify-v1.0.0-aarch64-macos` |
-
-**v1.0.0 is the latest published release and it predates dual signing** — see the
-warning above. Verifier v1.2.0, which verifies current schema v1.2/v1.3 certificates,
-has not yet been attached to a release. Until it is, offline verification of a
-current certificate is not possible with a downloadable binary.
-
-Verify your download against [`SHA256SUMS`](SHA256SUMS), then make it executable:
+| Linux (x86_64) | [`yin-cert-verify-linux`](https://certification.yintechnologies.com/download/yin-cert-verify-linux) — v1.2.0 |
+| Checksums | [`sha256sums`](https://certification.yintechnologies.com/download/sha256sums) |
 
 ```sh
-# Example: Linux x86_64
-curl -sSL -o yin-cert-verify \
-  https://github.com/ilyesmazari/yin-cert-verify/releases/download/v1.0.0/yin-cert-verify-v1.0.0-x86_64-linux
-curl -sSL -O \
-  https://github.com/ilyesmazari/yin-cert-verify/releases/download/v1.0.0/SHA256SUMS
-shasum -a 256 -c SHA256SUMS --ignore-missing   # expect: OK
-chmod +x yin-cert-verify
+curl -sSLO https://certification.yintechnologies.com/download/yin-cert-verify-linux
+curl -sSLO https://certification.yintechnologies.com/download/sha256sums
+sha256sum -c sha256sums          # expect: yin-cert-verify-linux: OK
+chmod +x yin-cert-verify-linux
 ```
+
+macOS builds are not currently published.
+
+### GitHub Releases (superseded)
+
+The [Releases](https://github.com/ilyesmazari/yin-cert-verify/releases) page still
+carries the v1.0.0 assets — `yin-cert-verify-v1.0.0-x86_64-linux`,
+`-x86_64-macos`, and `-aarch64-macos`, checksummed in [`SHA256SUMS`](SHA256SUMS).
+
+**Do not use them to verify current certificates.** v1.0.0 predates dual signing and
+reports `signature_valid: false` on genuine schema v1.2/v1.3 certificates — see the
+warning above. They remain available only for verifying older v1.1 certificates.
 
 ## Usage
 
