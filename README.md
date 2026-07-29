@@ -14,9 +14,43 @@ distributes**, so anyone can confirm a certificate's signature without calling Y
 SHA-256( "yin-ai-certification/v1/ACRCertificate" || 0x00 || canonical_cbor(body) )
 ```
 
-— where `body` is the certificate JSON with its `signature` object removed and
-`canonical_cbor` is RFC 8949 §4.2 canonical CBOR — and checks the Ed25519 signature
-against an issuer public key. **No network access is required.**
+— where `body` is the certificate JSON with **both** signature fields (`signature` and
+`ml_dsa_87_signature`) removed and `canonical_cbor` is RFC 8949 §4.2 canonical CBOR —
+and checks the Ed25519 signature against an issuer public key. **No network access is
+required.**
+
+## Certificate schema versions
+
+| Schema | Introduced | Signatures | Minimum verifier |
+|---|---|---|---|
+| v1.1 | initial | Ed25519 only | v1.0.0 |
+| v1.2 | dual signing | Ed25519 + ML-DSA-87 | **v1.2.0** |
+| v1.3 | nonce + issuer attribution | Ed25519 + ML-DSA-87 | **v1.2.0** |
+
+Certificates issued today are **schema v1.3**. Relative to v1.2 they add:
+
+- `nonce` — 32 bytes of CSPRNG entropy inside the signed body, so two certifications
+  of identical inputs produce distinct preimages and distinct signatures.
+- Extended `issuer_identity` — `organization`, `jurisdiction`, `contact`, `website`,
+  `framework_doi`, `patent_portfolio`, alongside the existing DID and public keys.
+  See [EULA-ATTRIBUTION-CLAUSE.md](EULA-ATTRIBUTION-CLAUSE.md).
+
+Both additions sit inside the signed body, so no verifier change was needed to
+support them — v1.3 certificates verify correctly on any verifier that already
+handles v1.2 dual signatures.
+
+> ### ⚠️ v1.0.0 cannot verify dual-signed certificates
+>
+> Verifier v1.0.0 rebuilds the preimage removing only the `signature` field. From
+> schema v1.2 onward the issuer signs with **both** signature fields absent, so
+> v1.0.0 computes a different preimage and reports `signature_valid: false` on
+> genuine, unaltered certificates.
+>
+> **A `false` result from v1.0.0 on a current certificate does not mean the
+> certificate is forged.** Use verifier v1.2.0 or later. If you must confirm with
+> v1.0.0, remove the `ml_dsa_87_signature` field before verifying — the Ed25519
+> signature then checks out — but treat that as a diagnostic, not as verification,
+> since it skips the post-quantum signature entirely.
 
 ## Download
 
@@ -29,6 +63,11 @@ your platform:
 | Linux (x86_64) | `yin-cert-verify-v1.0.0-x86_64-linux` |
 | macOS (Intel) | `yin-cert-verify-v1.0.0-x86_64-macos` |
 | macOS (Apple Silicon) | `yin-cert-verify-v1.0.0-aarch64-macos` |
+
+**v1.0.0 is the latest published release and it predates dual signing** — see the
+warning above. Verifier v1.2.0, which verifies current schema v1.2/v1.3 certificates,
+has not yet been attached to a release. Until it is, offline verification of a
+current certificate is not possible with a downloadable binary.
 
 Verify your download against [`SHA256SUMS`](SHA256SUMS), then make it executable:
 
@@ -79,9 +118,12 @@ Authority Confidence Rating standard, Zenodo DOI
 standard DOI [10.5281/zenodo.19361421](https://doi.org/10.5281/zenodo.19361421)).
 Sole inventor: Ilyes Tarik Mazari. Y.I.N. Technologies LLC (Delaware, USA).
 
-Learn more / get a free API key: https://yin-ai-certification.fly.dev
+Learn more / get a free API key: https://certification.yintechnologies.com
 
 ## License
 
 Proprietary — see [LICENSE](LICENSE). This is **not** open-source software. The
 verifier is licensed for verifying YIN-AI CERTIFICATION certificates only.
+
+Redistribution of certificates is subject to the attribution terms in
+[EULA-ATTRIBUTION-CLAUSE.md](EULA-ATTRIBUTION-CLAUSE.md).
